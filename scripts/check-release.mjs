@@ -20,6 +20,9 @@ const built = ['dist/host.mjs', 'dist/client.mjs', 'dist/mcp.mjs',
 const tracked = execFileSync('git', ['ls-files', '-z', '--cached'],
   { encoding: 'utf8' }).split('\0').filter(Boolean);
 for (const file of built) assert(tracked.includes(file), `Built entry must be committed for GitHub installation: ${file}`);
+const client = await readFile('dist/client.mjs', 'utf8');
+assert(client.startsWith(`window.__ModuleLoader__.load({id:${JSON.stringify(manifest.name)},`),
+  'dist/client.mjs must register the installed package name; rebuild after renaming package.json');
 const forbidden = /(?:^|\/)(?:node_modules|work|artifacts|\.dsh|\.env[^/]*|state\.json|endpoint\.json|host\.lock|client-[^/]*\.json|remote-[^/]*\.json|[^/]*acceptance\.json|[^/]*\.(?:pem|key|p12|pfx|tgz))$/i;
 for (const file of new Set(files)) {
   assert(!forbidden.test(file) && !/^(?:work|artifacts|node_modules)\//.test(file) &&

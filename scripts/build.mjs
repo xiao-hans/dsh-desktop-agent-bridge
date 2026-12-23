@@ -3,10 +3,11 @@ import { mkdir, readFile, rm } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { writeLicenseNotices } from './license-notices.mjs';
-import { VERSION, PACKAGE_NAME } from '../src/protocol.mjs';
+import { VERSION, PACKAGE_NAME, PUBLISHED_PACKAGE_NAME } from '../src/protocol.mjs';
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 assert.equal(manifest.version, VERSION, 'package.json and protocol version must match');
-assert.equal(manifest.name, PACKAGE_NAME, 'The internal plugin name must stay compatible');
+assert([PACKAGE_NAME, PUBLISHED_PACKAGE_NAME].includes(manifest.name),
+  'The internal plugin name must stay compatible');
 await rm(new URL('../dist/', import.meta.url), { recursive: true, force: true });
 await mkdir(new URL('../dist/', import.meta.url), { recursive: true });
 const shared = { bundle: true, format: 'esm', sourcemap: false, minify: false, metafile: true };
@@ -32,7 +33,9 @@ results.push(await build({
   loader: { '.css': 'text' },
   external: ['react', 'react-dom', 'react/jsx-runtime', '@deepseek-ai/*'],
   jsx: 'automatic',
-  banner: { js: 'window.__ModuleLoader__.load({id:"dsh-agent-collaboration",factory:(require)=>{const module={exports:{}};const exports=module.exports;' },
+  // DSH client-modules resolves the browser bundle by the installed package name, so the
+  // loader id must follow package.json `name` (unscoped for Git/local install, scoped for npm).
+  banner: { js: `window.__ModuleLoader__.load({id:${JSON.stringify(manifest.name)},factory:(require)=>{const module={exports:{}};const exports=module.exports;` },
   footer: { js: 'return module.exports;}});' },
 }));
 await writeLicenseNotices(results.map(result => result.metafile));
@@ -40,7 +43,7 @@ let loaded;
 runInNewContext(await readFile('dist/client.mjs', 'utf8'), {
   window: { __ModuleLoader__: { load: descriptor => { loaded = descriptor; } } },
 });
-assert.equal(loaded.id, 'dsh-agent-collaboration');
+assert.equal(loaded.id, manifest.name);
 const client = loaded.factory(name => {
   assert(['react', 'react/jsx-runtime'].includes(name), `Unexpected client dependency: ${name}`);
   return {};

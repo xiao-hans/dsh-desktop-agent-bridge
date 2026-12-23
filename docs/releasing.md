@@ -2,6 +2,8 @@
 
 本项目通过 DSH 桌面端「插件 → 添加插件」从 GitHub 仓库或本地目录安装。仓库保留预构建的 `dist/*.mjs` 和 `dist/THIRD_PARTY_LICENSES.txt`；Git 安装不依赖 `prepare`，不要求用户授权安装时构建。`package.json` 的 `private: true` 防止误发 npm，不影响 DSH 从 Git 安装或本地 `npm pack`。内部包名 `dsh-agent-collaboration` 保持不变；`engines.dsh` 采用 `>=0.2.2-rc.1 <0.4.0-0`，当前适配基线为 `0.3.0-rc.4`（桌面端 `44.11.5`）；`0.3` 适配层已迁移并完成真机目录加载验收，旧宿主回退路径由替身宿主单测覆盖；后续放宽范围时同样须先迁移并验收适配层，再同步该字段。
 
+浏览器端 bundle 的登记名取自 `package.json` 的 `name`（DSH `client-modules` 按**已安装包名**解析客户端模块）：Git/本地安装用内部包名 `dsh-agent-collaboration`；发布到 npm 时若改用带作用域的包名，必须在改名后重新执行 `npm run build` 再发布，否则客户端模块不会在 DSH 登记，侧边栏入口消失、插件页报 `loaded without registering ... via __ModuleLoader__.load`。`npm run check:release` 会校验 `dist/client.mjs` 的登记名与当前 `name` 一致。
+
 ## 每次发布前
 
 1. 更新源码、测试、中英文 README 和 CHANGELOG；若变更了协议，同步 `package.json` 与 `src/protocol.mjs` 的版本及锁文件。

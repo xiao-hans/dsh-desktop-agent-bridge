@@ -1,5 +1,12 @@
 # 更新记录
 
+## 0.1.5 — 客户端模块登记名修复
+
+- 浏览器端 bundle 的 `__ModuleLoader__.load` 登记名改为构建时读取 `package.json` 的 `name`（此前在 `scripts/build.mjs` 硬编码为内部包名 `dsh-agent-collaboration`）。以带作用域包名 `@xiao-hans/dsh-agent-collaboration` 安装时，DSH `client-modules` 按**已安装包名**解析客户端模块，登记名不一致会导致客户端模块不被登记：侧边栏「Agent 协作」入口消失，插件页报 `loaded without registering "@xiao-hans/dsh-agent-collaboration" via __ModuleLoader__.load`。npm 上的 `0.1.4` 存在此缺陷。
+- `npm run check:release` 新增校验：`dist/client.mjs` 的登记名必须与当前 `package.json` 的 `name` 一致。发布到 npm 若改包名，须在改名后重新 `npm run build` 再发布。
+- 内部运行时标识（`PACKAGE_NAME`、插件 ID、MCP 工具名）不变；仅客户端模块登记名随安装包名变化。
+- 验收：Windows + DSH Desktop `0.3.0-rc.4`（桌面端 `44.11.5`），修正登记名后插件页同步错误消失、侧边栏入口恢复，`dsh_health` / `dsh_catalog` 正常。
+
 ## 0.1.4 — DSH 0.3 模型目录迁移
 
 - 模型目录改用 `models/catalog` RPC（DSH `0.3.0-rc.4` 起由 `@deepseek-ai/dsh-api-settings-controller` 在 `models` 命名空间发布）；宿主未导出该端点时回退到旧 `session/modelCatalog`，同一构建可同时服务 0.2.x 与 0.3.x 宿主。
