@@ -4,7 +4,7 @@ export const PACKAGE_NAME = 'dsh-agent-collaboration';
 // Name the package is published under; DSH resolves the browser bundle by the installed
 // package name, so the client loader id follows package.json `name` at build time.
 export const PUBLISHED_PACKAGE_NAME = '@xiao-hans/dsh-agent-collaboration';
-export const VERSION = '0.1.5';
+export const VERSION = '0.1.6';
 const id = z.string().min(1).max(200);
 const clientId = z.string().regex(/^[a-z][a-z0-9_-]{0,47}$/);
 // Permission modes a user may explicitly grant a client. Default stays the tightest preset.

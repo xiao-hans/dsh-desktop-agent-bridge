@@ -23,6 +23,10 @@ for (const file of built) assert(tracked.includes(file), `Built entry must be co
 const client = await readFile('dist/client.mjs', 'utf8');
 assert(client.startsWith(`window.__ModuleLoader__.load({id:${JSON.stringify(manifest.name)},`),
   'dist/client.mjs must register the installed package name; rebuild after renaming package.json');
+const patch = await readFile('cordis.patch.yml', 'utf8');
+const [, patchName] = patch.match(/^\s*name:\s*'?([^'\r\n]+)'?\s*$/m) ?? [];
+assert.equal(patchName?.trim(), manifest.name,
+  'cordis.patch.yml must insert the installed package name; rewrite it after renaming package.json');
 const forbidden = /(?:^|\/)(?:node_modules|work|artifacts|\.dsh|\.env[^/]*|state\.json|endpoint\.json|host\.lock|client-[^/]*\.json|remote-[^/]*\.json|[^/]*acceptance\.json|[^/]*\.(?:pem|key|p12|pfx|tgz))$/i;
 for (const file of new Set(files)) {
   assert(!forbidden.test(file) && !/^(?:work|artifacts|node_modules)\//.test(file) &&

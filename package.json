@@ -1,13 +1,24 @@
 {
   "name": "dsh-agent-collaboration",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": true,
   "description": "Local agent collaboration inside the existing DeepSeek Harness desktop.",
   "license": "MIT",
-  "keywords": ["dsh", "deepseek-harness", "mcp", "multi-agent", "desktop"],
-  "repository": {"type": "git", "url": "https://github.com/WaldInsel/dsh-desktop-agent-bridge.git"},
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "mcp",
+    "multi-agent",
+    "desktop"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WaldInsel/dsh-desktop-agent-bridge.git"
+  },
   "homepage": "https://github.com/WaldInsel/dsh-desktop-agent-bridge#readme",
-  "bugs": {"url": "https://github.com/WaldInsel/dsh-desktop-agent-bridge/issues"},
+  "bugs": {
+    "url": "https://github.com/WaldInsel/dsh-desktop-agent-bridge/issues"
+  },
   "type": "module",
   "main": "./dist/host.mjs",
   "exports": {
@@ -19,9 +30,25 @@
     "dsh-collaboration-mcp": "./dist/mcp.mjs",
     "dsh-collaboration-remote-mcp": "./dist/remote-mcp.mjs"
   },
-  "files": ["dist", "scripts/install-local.mjs", "scripts/install-support.mjs", "scripts/update-local.mjs", "scripts/uninstall-local.mjs", "cordis.patch.yml", "README.md", "docs", "LICENSE", "THIRD_PARTY_NOTICES.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md"],
+  "files": [
+    "dist",
+    "scripts/install-local.mjs",
+    "scripts/install-support.mjs",
+    "scripts/update-local.mjs",
+    "scripts/uninstall-local.mjs",
+    "cordis.patch.yml",
+    "README.md",
+    "docs",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "inject": [
@@ -43,5 +70,8 @@
     "esbuild": "^0.25.0",
     "zod": "^4.4.3"
   },
-  "engines": { "node": ">=22", "dsh": ">=0.2.2-rc.1 <0.4.0-0" }
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.1 <0.4.0-0"
+  }
 }

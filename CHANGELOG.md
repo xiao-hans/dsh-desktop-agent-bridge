@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.1.6 — bundle 激活名修复
+
+- `cordis.patch.yml` 的 `insert.name` 是 DSH 激活 host 端时要 import 的包名，必须等于已安装包名。仓库内保持内部名 `dsh-agent-collaboration`，发布到 npm 时与 `package.json` 的 `name` 一起改写为带作用域的包名。npm 上的 `0.1.4` / `0.1.5` 缺少该改写，激活时报 `ModuleNotFoundError: Cannot find package 'dsh-agent-collaboration'`。
+- `npm run check:release` 新增校验：`cordis.patch.yml` 的 `name` 必须与当前 `package.json` 的 `name` 一致。
+- `docs/releasing.md` 补充：改包名时需同时改写 `cordis.patch.yml` 并重新构建。
+
 ## 0.1.5 — 客户端模块登记名修复
 
 - 浏览器端 bundle 的 `__ModuleLoader__.load` 登记名改为构建时读取 `package.json` 的 `name`（此前在 `scripts/build.mjs` 硬编码为内部包名 `dsh-agent-collaboration`）。以带作用域包名 `@xiao-hans/dsh-agent-collaboration` 安装时，DSH `client-modules` 按**已安装包名**解析客户端模块，登记名不一致会导致客户端模块不被登记：侧边栏「Agent 协作」入口消失，插件页报 `loaded without registering "@xiao-hans/dsh-agent-collaboration" via __ModuleLoader__.load`。npm 上的 `0.1.4` 存在此缺陷。

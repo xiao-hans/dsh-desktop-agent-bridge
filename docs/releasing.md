@@ -2,7 +2,7 @@
 
 本项目通过 DSH 桌面端「插件 → 添加插件」从 GitHub 仓库或本地目录安装。仓库保留预构建的 `dist/*.mjs` 和 `dist/THIRD_PARTY_LICENSES.txt`；Git 安装不依赖 `prepare`，不要求用户授权安装时构建。`package.json` 的 `private: true` 防止误发 npm，不影响 DSH 从 Git 安装或本地 `npm pack`。内部包名 `dsh-agent-collaboration` 保持不变；`engines.dsh` 采用 `>=0.2.2-rc.1 <0.4.0-0`，当前适配基线为 `0.3.0-rc.4`（桌面端 `44.11.5`）；`0.3` 适配层已迁移并完成真机目录加载验收，旧宿主回退路径由替身宿主单测覆盖；后续放宽范围时同样须先迁移并验收适配层，再同步该字段。
 
-浏览器端 bundle 的登记名取自 `package.json` 的 `name`（DSH `client-modules` 按**已安装包名**解析客户端模块）：Git/本地安装用内部包名 `dsh-agent-collaboration`；发布到 npm 时若改用带作用域的包名，必须在改名后重新执行 `npm run build` 再发布，否则客户端模块不会在 DSH 登记，侧边栏入口消失、插件页报 `loaded without registering ... via __ModuleLoader__.load`。`npm run check:release` 会校验 `dist/client.mjs` 的登记名与当前 `name` 一致。
+浏览器端 bundle 的登记名取自 `package.json` 的 `name`（DSH `client-modules` 按**已安装包名**解析客户端模块），`cordis.patch.yml` 的 `insert.name` 同样是 DSH 激活 host 端时要 import 的**已安装包名**：Git/本地安装用内部包名 `dsh-agent-collaboration`；发布到 npm 时若改用带作用域的包名，必须同时改写 `package.json` 的 `name` 与 `cordis.patch.yml` 的 `name`，并在改名后重新执行 `npm run build` 再发布，否则客户端模块不会在 DSH 登记（侧边栏入口消失、插件页报 `loaded without registering ... via __ModuleLoader__.load`），host 端也无法激活（`ModuleNotFoundError: Cannot find package '<旧包名>'`）。`npm run check:release` 会校验 `dist/client.mjs` 的登记名与 `cordis.patch.yml` 的 `name` 均与当前 `name` 一致。
 
 ## 每次发布前
 
