@@ -115,10 +115,25 @@ export function createHostAdapter(ctx) {
     requireHumanPermissions();
   }
 
+  /**
+   * DSH 0.3 moved the model catalog from `session/modelCatalog` to the `models` Remote namespace
+   * (`models/catalog`, served by the settings controller). Hosts before 0.3 only expose the old
+   * endpoint, so try the current one first and fall back when the host does not export it.
+   */
+  async function fetchModelCatalog() {
+    try {
+      return await invoke('models', 'catalog', {});
+    } catch (error) {
+      const reason = `${error?.code ?? ''} ${error?.message ?? error}`;
+      if (!/invocation-unavailable|no active Remote method/i.test(reason)) throw error;
+      return await invoke('session', 'modelCatalog', {});
+    }
+  }
+
   async function catalog() {
     const [workspaceFrame, modelCatalog, presetCatalog, sessionCatalog] = await Promise.all([
       first('workspace', 'follow', {}),
-      invoke('session', 'modelCatalog', {}),
+      fetchModelCatalog(),
       invoke('agentPresets', 'list', {}),
       invoke('session', 'list', { _request: {} }),
     ]);

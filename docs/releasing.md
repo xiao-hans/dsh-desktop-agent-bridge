@@ -1,6 +1,6 @@
 # 发布与维护
 
-本项目通过 DSH 桌面端「插件 → 添加插件」从 GitHub 仓库或本地目录安装。仓库保留预构建的 `dist/*.mjs` 和 `dist/THIRD_PARTY_LICENSES.txt`；Git 安装不依赖 `prepare`，不要求用户授权安装时构建。`package.json` 的 `private: true` 防止误发 npm，不影响 DSH 从 Git 安装或本地 `npm pack`。内部包名 `dsh-agent-collaboration` 保持不变；`engines.dsh` 采用 `>=0.2.2-rc.1 <0.3.0-0`，当前适配基线为 `0.2.2-rc.3`（桌面端 `44.7.0`）；不要放宽到 `0.3`，版本升级时须先迁移并验收适配层，再同步该字段。
+本项目通过 DSH 桌面端「插件 → 添加插件」从 GitHub 仓库或本地目录安装。仓库保留预构建的 `dist/*.mjs` 和 `dist/THIRD_PARTY_LICENSES.txt`；Git 安装不依赖 `prepare`，不要求用户授权安装时构建。`package.json` 的 `private: true` 防止误发 npm，不影响 DSH 从 Git 安装或本地 `npm pack`。内部包名 `dsh-agent-collaboration` 保持不变；`engines.dsh` 采用 `>=0.2.2-rc.1 <0.4.0-0`，当前适配基线为 `0.3.0-rc.4`（桌面端 `44.11.5`）；`0.3` 适配层已迁移并完成真机目录加载验收，旧宿主回退路径由替身宿主单测覆盖；后续放宽范围时同样须先迁移并验收适配层，再同步该字段。
 
 ## 每次发布前
 

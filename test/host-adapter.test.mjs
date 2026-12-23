@@ -56,6 +56,12 @@ function harness() {
       async invoke({ namespace, method, args, peer }) {
         assert.ok(peer);
         calls.push([`${namespace}.${method}`, args]);
+        if (namespace === 'models' && method === 'catalog') return {
+          default: { provider: 'local', model: 'model-a', reasoningEffort: 'high' },
+          routableProviders: ['local'],
+          groups: [{ id: 'local', name: '本机', models: [{ id: 'model-a', name: '模型 A', reasoning: { efforts: [{ id: 'high' }, { id: 'low' }] } }] }],
+          failures: [],
+        };
         if (namespace === 'session' && method === 'modelCatalog') return {
           default: { provider: 'local', model: 'model-a', reasoningEffort: 'high' },
           groups: [{ id: 'local', name: '本机', models: [{ id: 'model-a', name: '模型 A', reasoning: { efforts: [{ id: 'high' }, { id: 'low' }] } }] }],
@@ -121,7 +127,27 @@ test('catalog normalizes native providers, reasoning options, presets, and sessi
   assert.equal(catalog.models[0].default, true);
   assert.deepEqual(catalog.presets, [{ id: 'standard', label: '标准', default: true }]);
   assert.equal(catalog.sessions[0].title, '已有会话');
+  assert.ok(fixture.calls.some(([name]) => name === 'models.catalog'));
+  assert.ok(!fixture.calls.some(([name]) => name === 'session.modelCatalog'));
   assert.deepEqual(fixture.calls[0], ['peer', { principal: { kind: 'owner' }, interactions: 'none' }]);
+  await adapter.dispose();
+});
+
+test('catalog falls back to session/modelCatalog when the host does not export models/catalog', async () => {
+  const base = harness();
+  const legacy = harness();
+  legacy.ctx.typertGateway.invoke = async ({ namespace, method, args, peer }) => {
+    if (namespace === 'models') {
+      const error = new Error('gateway/invocation-unavailable: type gateway: models/catalog: no active Remote method exports this endpoint');
+      error.code = 'gateway/invocation-unavailable';
+      throw error;
+    }
+    return base.ctx.typertGateway.invoke({ namespace, method, args, peer });
+  };
+  const adapter = createHostAdapter(legacy.ctx);
+  const catalog = await adapter.catalog();
+  assert.equal(catalog.models[0].default, true);
+  assert.ok(base.calls.some(([name]) => name === 'session.modelCatalog'));
   await adapter.dispose();
 });
 

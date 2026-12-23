@@ -19733,7 +19733,7 @@ function date4(params) {
 
 // src/protocol.mjs
 var PACKAGE_NAME = "dsh-agent-collaboration";
-var VERSION = "0.1.3";
+var VERSION = "0.1.4";
 var id = external_exports.string().min(1).max(200);
 var clientId = external_exports.string().regex(/^[a-z][a-z0-9_-]{0,47}$/);
 var PERMISSION_MODES = ["workspace-write", "danger-full-access"];
@@ -19946,10 +19946,19 @@ function createHostAdapter(ctx) {
     if (mode !== "workspace-write") return;
     requireHumanPermissions();
   }
+  async function fetchModelCatalog() {
+    try {
+      return await invoke("models", "catalog", {});
+    } catch (error62) {
+      const reason = `${error62?.code ?? ""} ${error62?.message ?? error62}`;
+      if (!/invocation-unavailable|no active Remote method/i.test(reason)) throw error62;
+      return await invoke("session", "modelCatalog", {});
+    }
+  }
   async function catalog() {
     const [workspaceFrame, modelCatalog, presetCatalog, sessionCatalog] = await Promise.all([
       first("workspace", "follow", {}),
-      invoke("session", "modelCatalog", {}),
+      fetchModelCatalog(),
       invoke("agentPresets", "list", {}),
       invoke("session", "list", { _request: {} })
     ]);

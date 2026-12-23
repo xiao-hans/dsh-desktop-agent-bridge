@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.1.4 — DSH 0.3 模型目录迁移
+
+- 模型目录改用 `models/catalog` RPC（DSH `0.3.0-rc.4` 起由 `@deepseek-ai/dsh-api-settings-controller` 在 `models` 命名空间发布）；宿主未导出该端点时回退到旧 `session/modelCatalog`，同一构建可同时服务 0.2.x 与 0.3.x 宿主。
+- 目录返回结构仍按 `groups[].models[]`、`default.provider/model` 读取，未使用新增的 `routableProviders` 与 `failures`；会话模型选择继续使用 `session/selectModel`。
+- 验收：Windows + DSH Desktop `0.3.0-rc.4`（桌面端 `44.11.5`）本地目录安装，Agent 协作面板目录加载不再报 `gateway/invocation-unavailable`；旧宿主回退路径由替身宿主单测覆盖。
+
 ## 0.1.3 — DSH 0.2.2-rc.3 兼容
 
 - 兼容 DSH `0.2.2-rc.3`（桌面端 `44.7.0`）：`engines.dsh` 从精确 `0.2.2-rc.1` 改为 `>=0.2.2-rc.1 <0.3.0-0`，覆盖 0.2.2 的 rc.1–rc.3 及后续 0.2.x 预发布版；会话模型选择继续使用公开 `session/selectModel` RPC（rc.3 参数与返回结构未变）。

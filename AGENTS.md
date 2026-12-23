@@ -15,7 +15,7 @@
 
 ## 2. 硬性边界与红线
 
-1. **兼容基线单一**：当前适配基线为 Windows + DSH Desktop `0.2.2-rc.3`。`engines.dsh` 使用覆盖该版本的 semver 范围；未实测的系统或版本不得写成“已兼容”。
+1. **兼容基线单一**：当前适配基线为 Windows + DSH Desktop `0.3.0-rc.4`。`engines.dsh` 使用覆盖该版本的 semver 范围；未实测的系统或版本不得写成“已兼容”。
 2. **DSH API 集中适配**：所有宿主接口只能经 `src/host-adapter.mjs` 调用；UI 只使用 `sidebar.footer.action` 等公开插槽。禁止修改全局模型、关闭审批、启动第二个 DSH 实例或让外部 Agent 自行提权。
 3. **身份与契约稳定**：内部包名 `dsh-agent-collaboration`、插件 ID `agent-collaboration`、服务名 `agentCollaboration` 与既有 `dsh_*` MCP 工具名不得随意更改；对外行为变更须同步 `src/protocol.mjs`、测试与文档。
 4. **预构建交付**：Git 安装不执行 `prepare`/构建脚本。`dist/` 必须由本次源码构建生成并提交；禁止新增 `preinstall`、`install`、`postinstall`、`prepare`、`prepack` 脚本。
@@ -124,9 +124,9 @@ dsh-desktop-agent-bridge/
 
 ## 11. 迁移基准与已知限制
 
-- **对照基准**：`0.2.2-rc.1` 适配记录见 `CHANGELOG.md` 与 `docs/architecture.md`；当前适配基线为 DSH Desktop `0.2.2-rc.3`，`engines.dsh` 为 `>=0.2.2-rc.1 <0.3.0-0`，会话模型选择使用公开 `session/selectModel` RPC，能力探测使用 `typert.local` 注册表。
-- **已知边界**：Windows + DSH Desktop `0.2.2-rc.3` 以外的系统/版本未验证；远程 HTTPS 终止与隧道由部署方负责，仓库未集成；父 Agent 真人往返仅 Codex 完成验收；CI 使用替身宿主，不代表真实桌面兼容。
+- **对照基准**：`0.2.2-rc.1`、`0.2.2-rc.3` 适配记录见 `CHANGELOG.md` 与 `docs/architecture.md`；当前适配基线为 DSH Desktop `0.3.0-rc.4`，`engines.dsh` 为 `>=0.2.2-rc.1 <0.4.0-0`，模型目录使用 `models/catalog` RPC（宿主不导出时回退 `session/modelCatalog`），会话模型选择使用公开 `session/selectModel` RPC，能力探测使用 `typert.local` 注册表。
+- **已知边界**：Windows + DSH Desktop `0.3.0-rc.4` 以外的系统/版本未验证（`0.2.2-rc.3` 仅保留历史验收记录，旧端点回退路径由替身宿主单测覆盖）；远程 HTTPS 终止与隧道由部署方负责，仓库未集成；父 Agent 真人往返仅 Codex 完成验收；CI 使用替身宿主，不代表真实桌面兼容。
 
 ## 12. 待确认清单
 
-- [ ] DSH Desktop `0.2.2-rc.3` 的插件页安装、启用、重启与协作 UI 真机验收 — 需在 Windows + rc.3 桌面环境执行并记录结果。
+- [ ] DSH Desktop `0.3.0-rc.4` 的插件页安装、启用、重启与协作 UI 真机验收 — 本地目录安装与目录加载已验证；插件页 GitHub 安装路径需在 Windows + rc.4 桌面环境另行执行并记录结果。
